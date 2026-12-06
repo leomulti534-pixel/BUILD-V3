@@ -1,4 +1,4 @@
-name: Build Debug APK v2
+name: main
 
 on:
   push:
@@ -17,19 +17,23 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-        # Si tu proyecto está dentro de ClashCounter/, usa:
-        # working-directory: ClashCounter
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
-        run: ./gradlew assembleDebug --no-daemon
-        # working-directory: ClashCounter
+        run: |
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug --no-daemon
+          elif [ -f ClashCounter/gradlew ]; then
+            chmod +x ClashCounter/gradlew
+            (cd ClashCounter && ./gradlew assembleDebug --no-daemon)
+          else
+            gradle assembleDebug --no-daemon
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ClashCounter-v2-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-          # Si usaste working-directory: ClashCounter, cambia la ruta a:
-          # path: ClashCounter/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/outputs/apk/debug/app-debug.apk"
